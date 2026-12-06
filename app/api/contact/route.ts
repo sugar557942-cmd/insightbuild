@@ -22,6 +22,11 @@ const storage = new Storage({
 
 const bucketName = process.env.GCS_BUCKET_NAME || process.env.GCP_BUCKET_NAME;
 
+function htmlText(value: string) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
 export async function POST(request: Request) {
     try {
         // 환경변수 체크
@@ -37,14 +42,6 @@ export async function POST(request: Request) {
             console.error('CONTACT_TO_EMAIL(수신자)가 설정되어 있지 않습니다.');
             return NextResponse.json(
                 { error: '메일 수신자 설정 오류' },
-                { status: 500 },
-            );
-        }
-
-        if (!bucketName) {
-            console.error('GCS 버킷 이름이 설정되어 있지 않습니다.');
-            return NextResponse.json(
-                { error: '파일 저장소 설정 오류' },
                 { status: 500 },
             );
         }
@@ -73,7 +70,8 @@ export async function POST(request: Request) {
         };
 
         // 필수 항목 검증: 폼에 실제로 존재하는 것만 체크
-        if (!name || !company || !phone || !message) {
+        if (![name, company, phone, message].every(value => typeof value === 'string' && value.trim()) ||
+            (field !== undefined && typeof field !== 'string')) {
             return NextResponse.json(
                 { error: '필수 입력 항목이 누락되었습니다.' },
                 { status: 400 },
@@ -84,6 +82,9 @@ export async function POST(request: Request) {
         let attachmentHtml = '';
 
         if (attachments && Array.isArray(attachments) && attachments.length > 0) {
+            if (!bucketName) {
+                return NextResponse.json({ error: '첨부파일 저장소 설정 오류' }, { status: 500 });
+            }
             const bucket = storage.bucket(bucketName);
 
             // 첨부파일 처리
@@ -108,12 +109,14 @@ export async function POST(request: Request) {
                     }
                 }
 
+                const label = htmlText(file.name || `첨부파일 ${index + 1}`);
+                if (!/^https:\/\//i.test(downloadUrl)) return label;
                 return `
-            <a href="${downloadUrl}" target="_blank"
+            <a href="${htmlText(downloadUrl)}" target="_blank"
                style="display: inline-block; padding: 16px 20px; margin: 0 0 10px 0; width: 100%; box-sizing: border-box;
                       background-color: #1a1a1a; color: #ffffff; text-decoration: none;
                       border: 1px solid #333; border-left: 4px solid #FFD700; font-size: 14px; font-weight: 500;">
-               ${file.name || `첨부파일 ${index + 1}`} 다운로드
+               ${label} 다운로드
             </a>`;
             }));
 
@@ -154,21 +157,21 @@ export async function POST(request: Request) {
                     <tr>
                         <td width="50%" valign="top" style="padding-bottom: 40px; padding-right: 20px;">
                             <span style="font-size: 11px; color: #666666; display: block; margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;">NAME</span>
-                            <div style="font-size: 18px; color: #ffffff; font-weight: 500;">${name}</div>
+                            <div style="font-size: 18px; color: #ffffff; font-weight: 500;">${htmlText(name)}</div>
                         </td>
                         <td width="50%" valign="top" style="padding-bottom: 40px;">
                             <span style="font-size: 11px; color: #666666; display: block; margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;">CONTACT</span>
-                            <div style="font-size: 18px; color: #ffffff; font-weight: 500; font-feature-settings: 'tnum';">${phone}</div>
+                            <div style="font-size: 18px; color: #ffffff; font-weight: 500; font-feature-settings: 'tnum';">${htmlText(phone)}</div>
                         </td>
                     </tr>
                     <tr>
                         <td width="50%" valign="top" style="padding-bottom: 10px; padding-right: 20px;">
                             <span style="font-size: 11px; color: #666666; display: block; margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;">COMPANY</span>
-                            <div style="font-size: 18px; color: #ffffff; font-weight: 500;">${company}</div>
+                            <div style="font-size: 18px; color: #ffffff; font-weight: 500;">${htmlText(company)}</div>
                         </td>
                         <td width="50%" valign="top" style="padding-bottom: 10px;">
                             <span style="font-size: 11px; color: #666666; display: block; margin-bottom: 10px; font-weight: 700; letter-spacing: 1px;">FIELD</span>
-                            <div style="font-size: 18px; color: #FFD700; font-weight: 700;">${field || '-'}</div>
+                            <div style="font-size: 18px; color: #FFD700; font-weight: 700;">${htmlText(field || '-')}</div>
                         </td>
                     </tr>
                 </table>
@@ -177,7 +180,7 @@ export async function POST(request: Request) {
             <!-- Message -->
             <div style="border-top: 1px solid #333333; padding-top: 40px; padding-bottom: 40px;">
                 <span style="font-size: 11px; color: #666666; display: block; margin-bottom: 25px; font-weight: 700; letter-spacing: 1px;">MESSAGE</span>
-                <div style="font-size: 16px; line-height: 1.8; color: #e0e0e0; white-space: pre-wrap;">${(message || '').replace(/\n/g, '<br>')}</div>
+                <div style="font-size: 16px; line-height: 1.8; color: #e0e0e0; white-space: pre-wrap;">${htmlText(message)}</div>
             </div>
 
             <!-- Attachments -->
@@ -213,7 +216,10 @@ export async function POST(request: Request) {
             // reply_to: email && email.trim() ? email : undefined,
         });
 
-        console.log('Resend email result:', result);
+        if (result.error || !result.data?.id) {
+            console.error('Contact email was not accepted:', result.error?.name);
+            return NextResponse.json({ error: '문의 메일 전송에 실패했습니다.' }, { status: 502 });
+        }
 
         return NextResponse.json({
             success: true,

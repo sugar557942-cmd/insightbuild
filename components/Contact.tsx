@@ -2,18 +2,19 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Send, Loader2 } from 'lucide-react';
 
 interface ContactProps {
-    content: any;
+    content: { title?: string; subtitle?: string; buttonText: string };
+    showHeading?: boolean;
 }
 
 // 용량 제한 상수 (개별 1GB, 총합 1GB)
 const MAX_FILE_SIZE = 1024 * 1024 * 1024;   // 1GB
 const MAX_TOTAL_SIZE = 1024 * 1024 * 1024;  // 1GB
 
-export default function Contact({ content }: ContactProps) {
+export default function Contact({ content, showHeading = true }: ContactProps) {
     const [formData, setFormData] = useState({
         name: '',
         company: '',
@@ -22,7 +23,8 @@ export default function Contact({ content }: ContactProps) {
         message: ''
     });
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-    const [files, setFiles] = useState<(File | null)[]>([null]);
+    const nextSlot = useRef(1);
+    const [files, setFiles] = useState<{ id: number; file: File | null }[]>([{ id: 0, file: null }]);
 
     // 업로드 진행률 상태 (0~100)
     const [uploadProgress, setUploadProgress] = useState<number>(0);
@@ -36,11 +38,10 @@ export default function Contact({ content }: ContactProps) {
 
     const handleFileChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
-        const newFiles = [...files];
+        const newFiles = files.map((slot, i) => i === index ? { ...slot, file: selectedFile } : slot);
 
         // 파일 제거
         if (!selectedFile) {
-            newFiles[index] = null;
             setFiles(newFiles);
             return;
         }
@@ -49,13 +50,14 @@ export default function Contact({ content }: ContactProps) {
         if (selectedFile.size > MAX_FILE_SIZE) {
             alert(`각 첨부파일은 최대 1GB까지만 업로드할 수 있습니다.\n(${selectedFile.name})`);
             e.target.value = '';
+            newFiles[index].file = null;
+            setFiles(newFiles);
             return;
         }
 
         // 임시로 대입 후 총합 계산
-        newFiles[index] = selectedFile;
         const totalSize = newFiles.reduce(
-            (sum, f) => sum + (f ? f.size : 0),
+            (sum, slot) => sum + (slot.file?.size ?? 0),
             0
         );
 
@@ -63,12 +65,14 @@ export default function Contact({ content }: ContactProps) {
         if (totalSize > MAX_TOTAL_SIZE) {
             alert('첨부파일 전체 용량은 최대 1GB까지 업로드할 수 있습니다.');
             e.target.value = '';
+            newFiles[index].file = null;
+            setFiles(newFiles);
             return;
         }
 
         // 마지막 슬롯이 채워졌고, 슬롯 수가 3개 미만이면 빈 슬롯 추가
         if (index === newFiles.length - 1 && newFiles.length < 3) {
-            newFiles.push(null);
+            newFiles.push({ id: nextSlot.current++, file: null });
         }
 
         setFiles(newFiles);
@@ -142,7 +146,7 @@ export default function Contact({ content }: ContactProps) {
         setProgressMessage('업로드 준비 중...');
 
         try {
-            const validFiles = files.filter((f) => f !== null) as File[];
+            const validFiles = files.flatMap(slot => slot.file ? [slot.file] : []);
 
             // 재검증
             let totalSize = 0;
@@ -171,7 +175,7 @@ export default function Contact({ content }: ContactProps) {
                 const updateOverallProgress = () => {
                     const totalLoaded = fileProgress.reduce((a, b) => a + b, 0);
                     // 전체 중 몇 % 인지
-                    const percent = Math.round((totalLoaded / totalUploadSize) * 100);
+                    const percent = totalUploadSize > 0 ? Math.round((totalLoaded / totalUploadSize) * 100) : 100;
                     setUploadProgress(percent);
                     setProgressMessage(`파일 업로드 중... ${percent}%`);
                 };
@@ -216,7 +220,7 @@ export default function Contact({ content }: ContactProps) {
                     field: '',
                     message: '',
                 });
-                setFiles([null]);
+                setFiles([{ id: nextSlot.current++, file: null }]);
             } else {
                 setStatus('error');
             }
@@ -231,7 +235,7 @@ export default function Contact({ content }: ContactProps) {
     return (
         <section id="contact" className="section bg-[#050505]">
             <div className="container max-w-4xl">
-                <div className="text-center mb-12">
+                {showHeading && <div className="text-center mb-12">
                     <h2 className="text-[var(--primary-yellow)] font-bold tracking-widest text-sm mb-2">
                         CONTACT
                     </h2>
@@ -241,16 +245,18 @@ export default function Contact({ content }: ContactProps) {
                     <p className="text-gray-400 mt-4">
                         {content.subtitle}
                     </p>
-                </div>
+                </div>}
 
                 <div className="bg-[#111] border border-[#222] rounded-2xl p-5 md:p-12 shadow-2xl">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-gray-400">이름</label>
+                                <label htmlFor="contact-name" className="text-sm font-bold text-gray-400">이름</label>
                                 <input
                                     type="text"
                                     name="name"
+                                    id="contact-name"
+                                    autoComplete="name"
                                     required
                                     value={formData.name}
                                     onChange={handleChange}
@@ -259,10 +265,12 @@ export default function Contact({ content }: ContactProps) {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-gray-400">기업 / 기관명</label>
+                                <label htmlFor="contact-company" className="text-sm font-bold text-gray-400">기업 / 기관명</label>
                                 <input
                                     type="text"
                                     name="company"
+                                    id="contact-company"
+                                    autoComplete="organization"
                                     required
                                     value={formData.company}
                                     onChange={handleChange}
@@ -273,10 +281,12 @@ export default function Contact({ content }: ContactProps) {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-400">연락처</label>
+                            <label htmlFor="contact-phone" className="text-sm font-bold text-gray-400">연락처</label>
                             <input
                                 type="tel"
                                 name="phone"
+                                id="contact-phone"
+                                autoComplete="tel"
                                 required
                                 value={formData.phone}
                                 onChange={handleChange}
@@ -286,15 +296,17 @@ export default function Contact({ content }: ContactProps) {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-400">문의 분야</label>
+                            <label htmlFor="contact-field" className="text-sm font-bold text-gray-400">문의 분야</label>
                             <select
                                 name="field"
+                                id="contact-field"
                                 required
                                 value={formData.field}
                                 onChange={handleChange}
                                 className="w-full bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-3 text-white focus:border-[var(--primary-yellow)] focus:outline-none transition-colors appearance-none cursor-pointer"
                             >
                                 <option value="" disabled>분야를 선택해주세요</option>
+                                <option value="AI·AX 업무 전환">AI·AX 업무 전환</option>
                                 <option value="R&D기획">R&D기획</option>
                                 <option value="시장조사 및 분석">시장조사 및 분석</option>
                                 <option value="BM 수립">BM 수립</option>
@@ -303,9 +315,10 @@ export default function Contact({ content }: ContactProps) {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-400">문의 내용</label>
+                            <label htmlFor="contact-message" className="text-sm font-bold text-gray-400">문의 내용</label>
                             <textarea
                                 name="message"
+                                id="contact-message"
                                 required
                                 rows={5}
                                 value={formData.message}
@@ -316,13 +329,15 @@ export default function Contact({ content }: ContactProps) {
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-sm font-bold text-gray-400">
+                            <label htmlFor="contact-file-0" className="text-sm font-bold text-gray-400">
                                 첨부 파일 (선택사항, 최대 3개)
                             </label>
                             {files.map((fileItem, index) => (
-                                <div key={index} className="flex items-center gap-2">
+                                <div key={fileItem.id} className="flex items-center gap-2">
                                     <input
                                         type="file"
+                                        id={`contact-file-${index}`}
+                                        aria-label={`첨부 파일 ${index + 1} (선택사항)`}
                                         onChange={(e) => handleFileChange(index, e)}
                                         className="w-full bg-[#0a0a0a] border border-[#333] rounded-lg px-4 py-3 text-white focus:border-[var(--primary-yellow)] focus:outline-none transition-colors text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#222] file:text-[var(--primary-yellow)] hover:file:bg-[#333]"
                                     />
@@ -370,7 +385,7 @@ export default function Contact({ content }: ContactProps) {
                                 <div className="flex items-center gap-2">
                                     <Loader2 className="animate-spin" />
                                     <span>
-                                        {uploadProgress < 100 ? '업로드 중...' : '전송 중...'}
+                                        {progressMessage}
                                     </span>
                                 </div>
                             ) : status === 'success' ? (
@@ -383,13 +398,13 @@ export default function Contact({ content }: ContactProps) {
                         </button>
 
                         {status === 'success' && (
-                            <p className="text-green-500 text-center text-sm mt-4 animate-fade-in">
+                            <p role="status" className="text-green-500 text-center text-sm mt-4 animate-fade-in">
                                 확인 후 빠르게 연락드리겠습니다.
                             </p>
                         )}
                         {status === 'error' && (
-                            <p className="text-red-500 text-center text-sm mt-4 animate-fade-in">
-                                전송에 실패했습니다. 다시 시도해주세요.
+                            <p role="alert" className="text-red-500 text-center text-sm mt-4 animate-fade-in">
+                                전송하지 못했습니다. 다시 시도하거나 아래 이메일로 문의해 주세요.
                             </p>
                         )}
 

@@ -35,11 +35,11 @@ export default function Header({ onAdminClick }: { onAdminClick: () => void }) {
     }, [isMobileMenuOpen]);
 
     const navItems = [
-        { name: 'About', href: '/#about' },
-        { name: 'Services', href: '/#services' },
-        { name: 'Portfolio', href: '/#portfolio' },
+        { name: 'About', href: '/company#about' },
+        { name: 'Services', href: '/company#services' },
+        { name: 'Portfolio', href: '/company#portfolio' },
         { name: 'Industry Trends Report', href: '/trends' },
-        { name: 'Contact', href: '/#contact' },
+        { name: 'Contact', href: '/inquiry' },
     ];
 
     return (
@@ -49,9 +49,9 @@ export default function Header({ onAdminClick }: { onAdminClick: () => void }) {
             `}
         >
             <div className="container mx-auto flex justify-between items-center">
-                <Link href="/" className="text-2xl font-bold tracking-tighter text-white z-50">
+                <a href="/" className="text-2xl font-bold tracking-tighter text-white z-50">
                     INSIGHT<span className="text-[var(--primary-yellow)]">BUILD</span>
-                </Link>
+                </a>
 
                 {/* Desktop Navigation */}
                 <nav className="hidden md:flex items-center gap-6">
