@@ -31,6 +31,7 @@
   background: #fffefa; border: 1px solid #878880; border-radius: 2px;
 }
 .form select { appearance: auto; }
+.form :is(input, textarea)::placeholder { color: #62675e; opacity: 1; }
 .form textarea { min-height: 120px; resize: vertical; }
 .form input[type="file"] { font-size: 14px; }
 .form input::file-selector-button { background: #e9e7df; color: var(--ink); border: 0; border-radius: 2px; padding: 7px 10px; }
