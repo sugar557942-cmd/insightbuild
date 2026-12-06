@@ -18,6 +18,7 @@
   <meta property="og:locale" content="ko_KR">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"인사이트빌드","url":"https://www.insightbuild.kr/","description":"AI·AX, 시장·사업전략, 기업 R&D 기획 컨설팅","address":{"@type":"PostalAddress","addressCountry":"KR"}}</script>
   <link rel="stylesheet" href="/blueprint/styles.css">
+  <script defer src="/blueprint/handoffs.js"></script>
   <script defer src="/blueprint/script.js"></script>
 </head>
 <body id="top">
@@ -47,107 +48,106 @@
   </header>
 
   <main id="story" tabindex="-1">
-    <div class="gallery" data-gallery>
-      <svg class="connection" data-connection aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="track-ink" x1="0" x2="0" y1="0" y2="1" gradientUnits="userSpaceOnUse">
-            <stop class="track-cyan" offset="0"></stop>
-            <stop class="track-cyan" data-cyan-end offset=".83"></stop>
-            <stop class="track-yellow" data-yellow-start offset=".85"></stop>
-            <stop class="track-yellow" offset="1"></stop>
-          </linearGradient>
-        </defs>
-        <path data-route fill="none" stroke="url(#track-ink)" vector-effect="non-scaling-stroke"></path>
-      </svg>
-
-      <section id="entrance" class="scene hero shell" aria-labelledby="hero-title">
-        <div class="hero-stage">
-          <figure class="plate hero-plate" data-plate data-camera="1,1.09" data-points=".235,.43 .162,.564 .233,.60 .225,.637 .125,.67 0,.699">
-            <div class="camera-plane" data-camera-plane>
-              <img class="hero-image" src="/blueprint/media/shot-01.webp" srcset="/blueprint/media/shot-01-small.webp 832w, /blueprint/media/shot-01.webp 1664w" sizes="(max-width: 700px) calc(100vw - 36px), 96vw" width="1664" height="936" alt="햇빛이 드는 중정의 세 입구. 시안 원형 문은 AI·AX, 노란 문은 시장·사업전략, 계단형 문은 기술·R&D를 보여 줍니다." fetchpriority="high">
+    <div class="reel" data-reel>
+      <div class="stage" data-stage>
+        <nav class="chapter-list" aria-label="장면 목차">
+          <div class="reel-progress" aria-hidden="true"><div data-progress></div></div>
+          <div class="chapter-inner shell">
+            <a href="#entrance" data-jump aria-label="1장, 중정" aria-current="location"><span>01</span><span>중정</span></a>
+            <a href="#question" data-jump aria-label="2장, 고객의 말"><span>02</span><span>고객의 말</span></a>
+            <a href="#about" data-jump aria-label="3장, 초점"><span>03</span><span>초점</span></a>
+            <a href="#services" data-jump aria-label="4장, 정책과 R&amp;D"><span>04</span><span>정책과 R&amp;D</span></a>
+            <a href="#portfolio" data-jump aria-label="5장, 프로젝트"><span>05</span><span>프로젝트</span></a>
+            <a href="#collaboration" data-jump aria-label="6장, 협업"><span>06</span><span>협업</span></a>
+            <a href="#invitation" data-jump aria-label="7장, 열린 입구"><span>07</span><span>열린 입구</span></a>
+          </div>
+        </nav>
+        <section id="entrance" class="frame entrance" data-frame="0" aria-labelledby="hero-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-01.webp" srcset="/blueprint/media/shot-01-small.webp 832w, /blueprint/media/shot-01.webp 1664w" sizes="100vw" width="1664" height="936" alt="햇빛이 드는 중정의 세 입구. 시안 원형 문은 AI·AX, 노란 문은 시장·사업전략, 계단형 문은 기술·R&amp;D를 보여 줍니다." fetchpriority="high">
               <div class="wall-marks" aria-hidden="true">
                 <span>AI·AX</span><span>시장·사업전략</span><span>기술·R&amp;D</span>
               </div>
             </div>
           </figure>
-          <div class="hero-title">
+          <div class="caption" data-caption>
             <h1 id="hero-title">어떤 고민이<br>있으신가요?</h1>
-            <a class="follow" href="#question">한 줄 따라가기 <span aria-hidden="true">↓</span></a>
+            <a class="detail-link" href="#question">한 줄 따라가기 <span aria-hidden="true">↓</span></a>
           </div>
-        </div>
-        <nav class="chapter-list" aria-label="장면 목차" data-chapters>
-          <a href="#entrance" aria-label="1장, 중정" aria-current="location"><span>01</span><span>중정</span></a>
-          <a href="#question" aria-label="2장, 고객의 말"><span>02</span><span>고객의 말</span></a>
-          <a href="#about" aria-label="3장, 초점"><span>03</span><span>초점</span></a>
-          <a href="#services" aria-label="4장, 정책과 R&amp;D"><span>04</span><span>정책과 R&amp;D</span></a>
-          <a href="#portfolio" aria-label="5장, 프로젝트"><span>05</span><span>프로젝트</span></a>
-          <a href="#collaboration" aria-label="6장, 협업"><span>06</span><span>협업</span></a>
-          <a href="#invitation" aria-label="7장, 열린 입구"><span>07</span><span>열린 입구</span></a>
-        </nav>
-      </section>
+        </section>
 
-      <section id="question" class="scene shell listening" aria-labelledby="question-title">
-        <div class="scene-head head-narrow">
-          <h2 id="question-title">우리 고민을 정확히 짚어주는 파트너, 찾기 어려우셨죠?</h2>
-        </div>
-        <figure class="plate plate-offset" data-plate data-camera="1,1.085" data-points="0,.573 .085,.573 .265,.626 .367,.647 .436,.651 .621,.641 0,.655">
-          <div class="note-plane" data-camera-plane>
-            <img src="/blueprint/media/shot-02.webp" srcset="/blueprint/media/shot-02-small.webp 832w, /blueprint/media/shot-02.webp 1664w" sizes="(max-width: 700px) calc(100vw - 36px), 78vw" width="1664" height="936" alt="노란 연필과 고객의 메모가 놓인 햇빛 드는 공간" loading="lazy" decoding="async">
-            <p class="paper-quote">뭐부터 볼지가 막막해요.</p>
-          </div>
-        </figure>
-      </section>
-
-      <section id="about" class="scene shell focus-room" aria-labelledby="focus-title">
-        <div class="scene-head">
-          <h2 id="focus-title">흩어진 말씀에서,<br>지금 필요한 일을 짚습니다.</h2>
-          <a class="detail-link" href="/company#about">인사이트빌드 소개 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="plate plate-wide" data-plate data-camera="1,1.115" data-points="0,.55 .698,.558 1,.646">
-          <img src="/blueprint/media/shot-03.webp" width="832" height="468" alt="여러 빛을 모아 시안색 선을 만드는 노란 초점 링" loading="lazy" decoding="async">
-        </figure>
-      </section>
-
-      <section id="services" class="scene shell research" aria-labelledby="research-title">
-        <div class="scene-head head-left">
-          <h2 id="research-title">국가정책을 읽는 시야로 기업 R&amp;D를 설계해 왔습니다.</h2>
-          <a class="detail-link" href="/company#services">컨설팅 분야 보기 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="plate plate-wide" data-plate data-camera="1,1.075" data-points="1,.423 .963,.423 .785,.429 .736,.526 .683,.566 .644,.673 .606,.686 .407,.688 .379,.652 .371,.596 .344,.566 .294,.553 .274,.487 .232,.444 .195,.440 0,.440">
-          <img src="/blueprint/media/shot-04.webp" width="832" height="468" alt="한국 지형 부조에서 층을 드러낸 시제품 단면으로 이어지는 시안색 선" loading="lazy" decoding="async">
-        </figure>
-      </section>
-
-      <section id="portfolio" class="scene shell projects" aria-labelledby="projects-title">
-        <div class="scene-head">
-          <h2 class="project-count" id="projects-title" aria-label="연간 100여 개 프로젝트 수행"><span>연간</span> <strong>100</strong><span>여 개<br>프로젝트 수행</span></h2>
-          <a class="detail-link" href="/company#portfolio">프로젝트 사례 보기 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="plate plate-wide" data-plate data-camera="1.12,1" data-points="0,.77 .5,.77 0,.88">
-          <img src="/blueprint/media/shot-05.webp" width="832" height="468" alt="넓은 전시 공간을 채운 시안색 작업대와 맨 앞의 노란 작업대" loading="lazy" decoding="async">
-        </figure>
-      </section>
-
-      <section id="collaboration" class="scene shell collaboration" aria-labelledby="collaboration-title">
-        <div class="scene-head head-left">
-          <h2 id="collaboration-title">외주 · 참여연구원 · 컨소시엄.<br>과제에 맞게 함께합니다.</h2>
-        </div>
-        <figure class="plate plate-offset" data-plate data-camera="1,1.10" data-points="0,.40 .216,.205 .495,.346 .494,1">
-          <img src="/blueprint/media/shot-06.webp" width="832" height="468" alt="하나의 시안색 길이 독립 경로, 나란한 경로, 둥근 교차점의 세 갈래로 나뉘는 모습" loading="lazy" decoding="async">
-        </figure>
-      </section>
-
-      <section id="invitation" class="scene shell invitation" aria-labelledby="invitation-title">
-        <div class="final-print">
-          <figure class="plate plate-wide" data-plate data-camera="1.075,1" data-points=".666,1 .706,.882 .744,.773 .776,.684 .814,.651 .844,.631">
-            <img src="/blueprint/media/shot-07.webp" srcset="/blueprint/media/shot-07-small.webp 832w, /blueprint/media/shot-07.webp 1664w" sizes="(max-width: 700px) calc(100vw - 36px), 88vw" width="1664" height="936" alt="노란 길이 열린 시안색 원형 문턱을 지나 밝은 중정으로 이어지는 모습" loading="lazy" decoding="async">
+        <section id="question" class="frame listening" data-frame="1" aria-labelledby="question-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-02.webp" srcset="/blueprint/media/shot-02-small.webp 832w, /blueprint/media/shot-02.webp 1664w" sizes="100vw" width="1664" height="936" alt="노란 연필과 고객의 메모가 놓인 햇빛 드는 공간" decoding="async">
+              <p class="paper-quote">뭐부터 볼지가 막막해요.</p>
+            </div>
           </figure>
-          <div class="invitation-copy">
+          <div class="caption" data-caption>
+            <h2 id="question-title">우리 고민을 정확히 짚어주는 파트너, 찾기 어려우셨죠?</h2>
+          </div>
+        </section>
+
+        <section id="about" class="frame focus-room" data-frame="2" aria-labelledby="focus-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-03.webp" width="832" height="468" alt="여러 빛을 모아 시안색 선을 만드는 노란 초점 링" decoding="async">
+            </div>
+          </figure>
+          <div class="caption" data-caption>
+            <h2 id="focus-title">흩어진 말씀에서,<br>지금 필요한 일을 짚습니다.</h2>
+            <a class="detail-link" href="/company#about">인사이트빌드 소개 <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <section id="services" class="frame research" data-frame="3" aria-labelledby="research-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-04.webp" width="832" height="468" alt="한국 지형 부조에서 층을 드러낸 시제품 단면으로 이어지는 시안색 선" decoding="async">
+            </div>
+          </figure>
+          <div class="caption" data-caption>
+            <h2 id="research-title">국가정책을 읽는 시야로 기업 R&amp;D를 설계해 왔습니다.</h2>
+            <a class="detail-link" href="/company#services">컨설팅 분야 보기 <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <section id="portfolio" class="frame projects" data-frame="4" aria-labelledby="projects-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-05.webp" width="832" height="468" alt="넓은 전시 공간을 채운 시안색 작업대와 맨 앞의 노란 작업대" decoding="async">
+            </div>
+          </figure>
+          <div class="caption" data-caption>
+            <h2 id="projects-title" aria-label="연간 100여 개 프로젝트 수행">연간 <strong>100</strong>여 개<br>프로젝트 수행</h2>
+            <a class="detail-link" href="/company#portfolio">프로젝트 사례 보기 <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <section id="collaboration" class="frame collaboration" data-frame="5" aria-labelledby="collaboration-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-06.webp" width="832" height="468" alt="하나의 시안색 길이 독립 경로, 나란한 경로, 둥근 교차점의 세 갈래로 나뉘는 모습" decoding="async">
+            </div>
+          </figure>
+          <div class="caption" data-caption>
+            <h2 id="collaboration-title">외주 · 참여연구원 · 컨소시엄.<br>과제에 맞게 함께합니다.</h2>
+          </div>
+        </section>
+
+        <section id="invitation" class="frame invitation" data-frame="6" aria-labelledby="invitation-title">
+          <figure class="visual" data-visual>
+            <div class="plane" data-plane>
+              <img src="/blueprint/media/shot-07.webp" srcset="/blueprint/media/shot-07-small.webp 832w, /blueprint/media/shot-07.webp 1664w" sizes="100vw" width="1664" height="936" alt="노란 길이 열린 시안색 원형 문턱을 지나 밝은 중정으로 이어지는 모습" decoding="async">
+            </div>
+          </figure>
+          <div class="caption" data-caption>
             <h2 id="invitation-title">고객의 질문에서,<br>실행의 설계까지.</h2>
             <a class="action" href="#contact">프로젝트 문의하기 <span aria-hidden="true">↓</span></a>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
 
     <section id="contact" class="contact" aria-label="프로젝트 문의" tabindex="-1">
@@ -155,6 +155,7 @@
       <noscript><p class="shell"><a href="/inquiry">문의 페이지 열기</a> <a href="mailto:insightbuild@daum.net">이메일로 문의하기</a></p></noscript>
     </section>
   </main>
+
 
   <footer class="footer shell">
     <a class="wordmark" href="#top" aria-label="인사이트빌드 처음으로">INSIGHTBUILD</a>
