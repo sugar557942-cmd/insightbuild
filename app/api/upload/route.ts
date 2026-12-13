@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin';
 import { NextResponse } from 'next/server';
 import { Storage } from '@google-cloud/storage';
 
@@ -15,6 +16,7 @@ const storage = new Storage({
 const bucketName = process.env.GCS_BUCKET_NAME || process.env.GCP_BUCKET_NAME;
 
 export async function POST(request: Request) {
+    if (!await isAdmin()) return NextResponse.json({ error: '로그인 후 다시 시도해 주세요.' }, { status: 401 });
     try {
         const formData = await request.formData();
         const file = formData.get('file') as File | null;

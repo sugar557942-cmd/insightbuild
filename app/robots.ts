@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
             userAgent: "*",
             allow: "/",
         },
-        sitemap: "https://insightbuild.kr/sitemap.xml",
+        sitemap: "https://www.insightbuild.kr/sitemap.xml",
     };
 }

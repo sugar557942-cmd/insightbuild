@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { X, Mail, Lock, User, Building, MapPin, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Loader2, ArrowUpRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 
@@ -25,15 +25,19 @@ export default function AuthModal({ isOpen, onClose, initialView = 'login' }: Au
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (isOpen) {
-      setView(initialView);
-      setError(null);
-      setSuccessMessage(null);
-    }
-  }, [isOpen, initialView]);
+    const element = dialog.current;
+    if (!element || !isOpen) return;
+    element.showModal();
+    return () => element.close();
+  }, [isOpen]);
 
-  if (!isOpen) return null;
+  function show(next: AuthView) {
+    setView(next);
+    setError(null);
+    dialog.current?.scrollTo(0,0);
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,8 +91,8 @@ export default function AuthModal({ isOpen, onClose, initialView = 'login' }: Au
         setSuccessMessage('인증 메일이 발송되었습니다. 이메일을 확인해 주세요.');
         setView('success');
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '가입 요청을 다시 시도해 주세요.');
     } finally {
       setIsLoading(false);
     }
@@ -112,236 +116,41 @@ export default function AuthModal({ isOpen, onClose, initialView = 'login' }: Au
     setIsLoading(false);
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-[#111111] border border-gray-800 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
-        <div className="flex justify-between items-center p-6 border-b border-gray-800">
-          <h2 className="text-xl font-bold text-white tracking-tight">
-            {view === 'login' && 'Log In'}
-            {view === 'signup' && 'Sign Up'}
-            {view === 'reset-password' && 'Reset Password'}
-            {view === 'success' && 'Success'}
-          </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors">
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="p-8">
-          {error && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg flex items-start gap-3 text-red-500 text-sm">
-              <AlertCircle size={18} className="shrink-0 mt-0.5" />
-              {error}
-            </div>
-          )}
-
-          {view === 'login' && (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">이메일</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                  <input 
-                    type="email" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                    placeholder="example@email.com"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">비밀번호</label>
-                  <button 
-                    type="button"
-                    onClick={() => setView('reset-password')}
-                    className="text-xs text-[var(--primary-yellow)] hover:underline"
-                  >
-                    비밀번호 찾기
-                  </button>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                  <input 
-                    type="password" 
-                    required 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                    placeholder="••••••••"
-                  />
-                </div>
-              </div>
-              <button 
-                type="submit" 
-                disabled={isLoading}
-                className="w-full bg-[var(--primary-yellow)] text-black font-bold py-3 rounded-xl hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
-              >
-                {isLoading ? <Loader2 className="animate-spin" size={20} /> : 'Log In'}
-              </button>
-              <div className="text-center text-sm text-gray-500 mt-6">
-                Don't have an account? 
-                <button type="button" onClick={() => setView('signup')} className="text-[var(--primary-yellow)] ml-2 font-bold hover:underline">Sign Up</button>
-              </div>
-            </form>
-          )}
-
-          {view === 'signup' && (
-            <form onSubmit={handleSignup} className="space-y-4">
-              <div className="grid grid-cols-1 gap-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">이메일 주소</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                    <input 
-                      type="email" 
-                      required 
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                      placeholder="example@email.com"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">비밀번호</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                      <input 
-                        type="password" 
-                        required 
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                        placeholder="••••••••"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">비밀번호 확인</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                      <input 
-                        type="password" 
-                        required 
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                        placeholder="••••••••"
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">소속 유형</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['기관', '기업', '개인'].map((type) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => setOrgType(type)}
-                        className={`py-2 text-sm rounded-lg border transition-all ${
-                          orgType === type 
-                          ? 'bg-[var(--primary-yellow)]/10 border-[var(--primary-yellow)] text-[var(--primary-yellow)]' 
-                          : 'bg-[#1a1a1a] border-gray-800 text-gray-400 hover:border-gray-600'
-                        }`}
-                      >
-                        {type}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">인지 경로 (선택)</label>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                    <input 
-                      type="text" 
-                      value={discoverySource}
-                      onChange={(e) => setDiscoverySource(e.target.value)}
-                      className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                      placeholder="블라인드, 구글 검색, 지인 소개 등"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button 
-                type="submit" 
-                disabled={isLoading}
-                className="w-full bg-[var(--primary-yellow)] text-black font-bold py-3 mt-4 rounded-xl hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
-              >
-                {isLoading ? <Loader2 className="animate-spin" size={20} /> : 'Sign Up'}
-              </button>
-              <div className="text-center text-sm text-gray-500 mt-6">
-                Already have an account? 
-                <button type="button" onClick={() => setView('login')} className="text-[var(--primary-yellow)] ml-2 font-bold hover:underline">Log In</button>
-              </div>
-            </form>
-          )}
-
-          {view === 'reset-password' && (
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <p className="text-sm text-gray-400 mb-6 font-medium">
-                가입하신 이메일 주소를 입력하시면 비밀번호 재설정 링크를 보내드립니다.
-              </p>
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">이메일</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-                  <input 
-                    type="email" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[#1a1a1a] border border-gray-800 rounded-xl py-3 pl-11 pr-4 text-white focus:outline-none focus:border-[var(--primary-yellow)] transition-colors"
-                    placeholder="example@email.com"
-                  />
-                </div>
-              </div>
-              <button 
-                type="submit" 
-                disabled={isLoading}
-                className="w-full bg-[var(--primary-yellow)] text-black font-bold py-3 mt-4 rounded-xl hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
-              >
-                {isLoading ? <Loader2 className="animate-spin" size={20} /> : '리셋 링크 보내기'}
-              </button>
-              <button 
-                type="button" 
-                onClick={() => setView('login')}
-                className="w-full text-gray-500 text-sm font-medium mt-4 hover:text-white transition-colors"
-              >
-                Back to Log In
-              </button>
-            </form>
-          )}
-
-          {view === 'success' && (
-            <div className="text-center space-y-6">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500/10 rounded-full text-green-500">
-                <CheckCircle2 size={40} />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-bold text-white">처리 완료</h3>
-                <p className="text-sm text-gray-400 whitespace-pre-line leading-relaxed">
-                  {successMessage}
-                </p>
-              </div>
-              <button 
-                onClick={onClose}
-                className="w-full bg-[#1a1a1a] border border-gray-800 text-white font-bold py-3 rounded-xl hover:bg-gray-800 transition-colors"
-              >
-                닫기
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+  const reset = view === 'reset-password';
+  const signup = view === 'signup';
+  const title = {login:'로그인', signup:'회원가입', 'reset-password':'비밀번호 재설정', success:'요청 완료'}[view];
+  return <dialog ref={dialog} className="member-dialog" aria-labelledby="member-title" onCancel={onClose}>
+    <div className="index-heading">
+      <h2 id="member-title">{title}</h2>
+      <button type="button" aria-label="닫기" onClick={onClose}><X aria-hidden="true"/></button>
     </div>
-  );
+    {view === 'success' ? <><p role="status">{successMessage}</p>
+      <button className="ib-action" onClick={onClose}>닫기</button></> :
+      <form onSubmit={reset ? handleResetPassword : signup ? handleSignup : handleLogin}>
+        {reset && <p>가입한 이메일로 비밀번호 재설정 링크를 보내드립니다.</p>}
+        <label>이메일<input type="email" name="email" autoComplete="email" required
+          value={email} onChange={e => setEmail(e.target.value)}/></label>
+        {!reset && <label>비밀번호<input type="password" name="password" required
+          autoComplete={signup ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)}/></label>}
+        {signup && <>
+          <label>비밀번호 확인<input type="password" name="confirmation" autoComplete="new-password" required
+            value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}/></label>
+          <label>소속 유형<select name="organization" value={orgType} onChange={e => setOrgType(e.target.value)}>
+            {['기관','기업','개인'].map(type => <option key={type}>{type}</option>)}</select></label>
+          <label>인지 경로 (선택)<input type="text" name="source" value={discoverySource}
+            onChange={e => setDiscoverySource(e.target.value)} placeholder="검색, 지인 소개 등"/></label>
+        </>}
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={isLoading} className="ib-action">
+          {isLoading ? <>처리 중…<Loader2 className="animate-spin" aria-hidden="true"/></>
+            : <>{reset ? '재설정 링크 보내기' : title}<ArrowUpRight aria-hidden="true"/></>}
+        </button>
+        <div className="member-buttons">
+          {view === 'login' ? <>
+            <button type="button" onClick={() => show('reset-password')}>비밀번호 찾기</button>
+            <button type="button" onClick={() => show('signup')}>회원가입</button>
+          </> : <button type="button" onClick={() => show('login')}>로그인으로 돌아가기</button>}
+        </div>
+      </form>}
+  </dialog>;
 }

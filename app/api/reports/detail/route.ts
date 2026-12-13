@@ -1,10 +1,9 @@
+import { canManageReports } from '@/lib/admin';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('Authorization');
-  // Simple check for now, can be improved
-  if (authHeader !== `Bearer ${process.env.REPORTS_API_SECRET}`) {
+  if (!await canManageReports(req)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 

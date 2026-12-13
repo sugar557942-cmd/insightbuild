@@ -26,7 +26,7 @@ interface TrendBarChartProps {
   color?: string;
 }
 
-export default function TrendBarChart({ labels, values, color = '#FFD700' }: TrendBarChartProps) {
+export default function TrendBarChart({ labels, values, color = '#007982' }: TrendBarChartProps) {
   // Generate shades of the provided color
   const generateShades = (hex: string) => {
     // Basic approach: return original color for all for now, or could do light/dark
@@ -44,13 +44,14 @@ export default function TrendBarChart({ labels, values, color = '#FFD700' }: Tre
         data: values,
         backgroundColor: backgroundColor,
         borderRadius: 4,
-        barThickness: 24,
+        maxBarThickness: 28,
       },
     ],
   };
 
   const options = {
     responsive: true,
+    animation: false as const,
     maintainAspectRatio: false,
     plugins: {
       legend: {
@@ -58,7 +59,7 @@ export default function TrendBarChart({ labels, values, color = '#FFD700' }: Tre
       },
       tooltip: {
         backgroundColor: '#1a1a1a',
-        titleColor: color,
+        titleColor: '#fff',
         bodyColor: '#ffffff',
         borderColor: color,
         borderWidth: 1,
@@ -77,12 +78,12 @@ export default function TrendBarChart({ labels, values, color = '#FFD700' }: Tre
             size: 10,
           },
           maxRotation: 0,
-          autoSkip: false,
+          autoSkip: true,
         },
       },
       y: {
         grid: {
-          color: '#222222',
+          color: '#dedcd5',
         },
         ticks: {
           display: false,

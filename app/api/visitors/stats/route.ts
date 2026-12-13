@@ -1,3 +1,4 @@
+import { isAdmin } from '@/lib/admin';
 import { NextResponse } from 'next/server';
 import { Storage } from '@google-cloud/storage';
 import fs from 'fs';
@@ -18,6 +19,7 @@ const fileName = 'visitors.json';
 const localDataPath = path.join(process.cwd(), 'data', 'visitors.json');
 
 export async function GET() {
+    if (!await isAdmin()) return NextResponse.json({ error: '로그인 후 다시 시도해 주세요.' }, { status: 401 });
     if (!bucketName) {
         // Fallback: Read local file
         if (fs.existsSync(localDataPath)) {

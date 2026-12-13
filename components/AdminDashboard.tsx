@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import type { StudioContent } from '@/lib/studio-content';
 import { Save, X, RefreshCw, Plus, Trash2, Image as ImageIcon, Upload, Loader, BarChart as BarChartIcon } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -12,7 +13,7 @@ interface AdminDashboardProps {
 
 export default function AdminDashboard({ content, onSave, onClose }: AdminDashboardProps) {
     const [editedContent, setEditedContent] = useState(content);
-    const [activeTab, setActiveTab] = useState('hero');
+    const [activeTab, setActiveTab] = useState('about');
     const [isSaving, setIsSaving] = useState(false);
     const [uploadingId, setUploadingId] = useState<number | null>(null);
     const [visitorStats, setVisitorStats] = useState<{ date: string, count: number }[]>([]);
@@ -122,12 +123,8 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
     const fetchReports = async () => {
         setIsFetchingReports(true);
         try {
-            // Using a simple bearer token for now as per current structure
-            // In a real app, this should be a proper session or a more secure method
             const res = await fetch('/api/reports', {
-                headers: {
-                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8' // Correct full secret
-                }
+                credentials: 'same-origin'
             });
             const result = await res.json();
             if (result.success) {
@@ -146,9 +143,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
         try {
             const res = await fetch(`/api/reports?id=${id}`, {
                 method: 'DELETE',
-                headers: {
-                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8'
-                }
+                credentials: 'same-origin'
             });
             const result = await res.json();
             if (result.success) {
@@ -204,9 +199,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
         try {
             const res = await fetch(`/api/reports?id=${ids}`, {
                 method: 'DELETE',
-                headers: {
-                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8'
-                }
+                credentials: 'same-origin'
             });
             const result = await res.json();
             if (result.success) {
@@ -248,7 +241,6 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8'
                 },
                 body: JSON.stringify(reportToSave)
             });
@@ -367,7 +359,6 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8'
                 },
                 body: JSON.stringify({
                     industry_id: selectedIndustryForCharts,
@@ -494,7 +485,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                 alert('저장되었습니다.');
             } else {
                 const data = await res.json();
-                alert(`저장 실패: ${data.details || '알 수 없는 오류'}`);
+                alert(`저장 실패: ${data.details || data.error || '알 수 없는 오류'}`);
             }
         } catch (e) {
             alert('에러 발생');
@@ -539,6 +530,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
         const newItem = {
             id: newId,
             title: '새 프로젝트',
+            hidden: true,
             desc: '프로젝트 설명',
             tags: ['태그1', '태그2'],
             detail: '상세 내용',
@@ -596,13 +588,13 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
     };
 
     const tabs = [
-        { id: 'hero', label: 'Hero' },
-        { id: 'about', label: 'About' },
-        { id: 'portfolio', label: 'Portfolio' },
-        { id: 'trends', label: 'Trends' },
-        { id: 'charts', label: 'Charts' },
-        { id: 'contact', label: 'Contact' },
-        { id: 'stats', label: 'Visitor' },
+        { id: 'about', label: '회사소개' },
+        { id: 'hero', label: '컨설팅 분야' },
+        { id: 'portfolio', label: '프로젝트 사례' },
+        { id: 'trends', label: '리포트' },
+        { id: 'charts', label: '산업 차트' },
+        { id: 'contact', label: '문의 페이지' },
+        { id: 'stats', label: '방문 통계' },
     ];
 
     return (
@@ -624,7 +616,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                         className="flex items-center gap-2 px-4 py-2 border border-gray-700 text-gray-300 rounded hover:bg-gray-800"
                     >
                         <X size={16} />
-                        닫기
+                        로그아웃
                     </button>
                 </div>
             </div>
@@ -646,14 +638,14 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                         </button>
                     ))}
                     <div className="mt-8 p-4 bg-gray-900 rounded text-xs text-gray-500">
-                        * 현재 버전에서는 텍스트 수정만 지원합니다. 이미지나 복잡한 구조 변경은 개발자에게 문의하세요.
+                        저장 후 해당 페이지를 새로고침하면 수정한 내용을 볼 수 있습니다.
                     </div>
                 </div>
 
                 {/* Content Area */}
                 <div className="flex-1 overflow-y-auto p-8 bg-black">
                     <div className="max-w-3xl mx-auto space-y-8">
-                        <h2 className="text-2xl font-bold text-white capitalize mb-6">{activeTab} Section Edit</h2>
+                        <h2 className="text-2xl font-bold text-white capitalize mb-6">{tabs.find(tab => tab.id === activeTab)?.label}</h2>
 
                         {activeTab === 'charts' && (
                             <div className="space-y-8">
@@ -775,7 +767,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                         {activeTab === 'hero' && (
                             <>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Main Title</label>
+                                    <label className="text-sm text-gray-400">분류명</label>
                                     <input
                                         type="text"
                                         value={editedContent.hero.title}
@@ -784,16 +776,15 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Subtitle</label>
-                                    <input
-                                        type="text"
+                                    <label className="text-sm text-gray-400">제목</label>
+                                    <textarea rows={2}
                                         value={editedContent.hero.subtitle}
                                         onChange={(e) => handleChange('hero', 'subtitle', e.target.value)}
                                         className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Description</label>
+                                    <label className="text-sm text-gray-400">소개 문구</label>
                                     <textarea
                                         rows={4}
                                         value={editedContent.hero.description}
@@ -807,7 +798,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                         {activeTab === 'about' && (
                             <>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Section Title</label>
+                                    <label className="text-sm text-gray-400">분류명</label>
                                     <input
                                         type="text"
                                         value={editedContent.about.title}
@@ -816,16 +807,15 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Subtitle</label>
-                                    <input
-                                        type="text"
+                                    <label className="text-sm text-gray-400">제목</label>
+                                    <textarea rows={2}
                                         value={editedContent.about.subtitle}
                                         onChange={(e) => handleChange('about', 'subtitle', e.target.value)}
                                         className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Description</label>
+                                    <label className="text-sm text-gray-400">소개 문구</label>
                                     <textarea
                                         rows={6}
                                         value={editedContent.about.description}
@@ -833,6 +823,23 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                         className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"
                                     />
                                 </div>
+                                <h3 className="pt-5 text-xl font-bold">대표 이력과 활동</h3>
+                                {editedContent.profile.map((entry: StudioContent['profile'][number], index: number) => (
+                                    <fieldset key={index} className="space-y-3 border-t border-gray-700 pt-5">
+                                        {(['area', 'title', 'description'] as const).map((field, j) => (
+                                            <label key={field} className="block text-sm text-gray-300">
+                                                {['분류', '이력', '활동 설명'][j]}
+                                                <textarea rows={j === 2 ? 3 : 1} value={entry[field]}
+                                                    className="block w-full bg-[#111] border border-[#333] rounded p-3 text-white"
+                                                    onChange={e => {
+                                                        const profile = [...editedContent.profile];
+                                                        profile[index] = { ...entry, [field]: e.target.value };
+                                                        setEditedContent({ ...editedContent, profile });
+                                                    }}/>
+                                            </label>
+                                        ))}
+                                    </fieldset>
+                                ))}
                             </>
                         )}
 
@@ -848,6 +855,10 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                             <Trash2 size={20} />
                                         </button>
 
+                                        <label className="flex gap-2 items-center text-sm">
+                                            <input type="checkbox" checked={!item.hidden} onChange={e => handlePortfolioChange(index, 'hidden', !e.target.checked)}/>
+                                            홈페이지에 공개
+                                        </label>
                                         <div className="space-y-2">
                                             <label className="text-sm text-gray-400">Project Title</label>
                                             <input
@@ -894,7 +905,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                         </div>
 
                                         <div className="space-y-2">
-                                            <label className="text-sm text-gray-400">Description</label>
+                                            <label className="text-sm text-gray-400">소개 문구</label>
                                             <input
                                                 type="text"
                                                 value={item.desc}
@@ -946,7 +957,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Subtitle</label>
+                                    <label className="text-sm text-gray-400">제목</label>
                                     <input
                                         type="text"
                                         value={editedContent.contact.subtitle}
@@ -1133,9 +1144,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                                                                             const fullReport = { ...emptyReport, ...report };
                                                                             // Fetch full detail for editing
                                                                             fetch(`/api/reports/detail?id=${report.id}`, {
-                                                                                headers: {
-                                                                                    'Authorization': 'Bearer 58a370b5e0c06be8b7a80d9b504f532bf00a46287feecc23c909b98217ebfdc8'
-                                                                                }
+                                                                                credentials: 'same-origin'
                                                                             })
                                                                                 .then(res => res.json())
                                                                                 .then(result => {

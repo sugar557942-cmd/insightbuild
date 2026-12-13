@@ -10,22 +10,22 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "인사이트빌드 | 비즈니스 모델 외주·컨설팅 전문 기업",
+  title: "인사이트빌드 | AI·AX, 시장·사업전략, 기술·R&D 컨설팅",
   description:
     "인사이트빌드는 비즈니스 모델 설계, 시장 분석, 실행 전략 컨설팅을 제공하는 전문 기업입니다.",
   icons: "/favicon.ico",
   openGraph: {
-    title: "인사이트빌드 | 비즈니스 모델 외주·컨설팅 전문 기업",
+    title: "인사이트빌드 | AI·AX, 시장·사업전략, 기술·R&D 컨설팅",
     description:
       "비즈니스 모델 설계, 시장 조사, 실행 전략 컨설팅 전문 기업.",
-    url: "https://insightbuild.kr",
+    url: "https://www.insightbuild.kr",
     siteName: "인사이트빌드 Insightbuild",
     type: "website",
     images: [
       {
-        url: "https://insightbuild.kr/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "https://www.insightbuild.kr/blueprint/media/shot-01.webp",
+        width: 1664,
+        height: 936,
       },
     ],
   },
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: "인사이트빌드",
-    url: "https://insightbuild.kr",
+    url: "https://www.insightbuild.kr",
     description:
       "비즈니스 모델 설계, 사업계획서 외주, 시장 분석, 실행 전략 컨설팅을 제공하는 전문 기업입니다.",
     address: {
@@ -48,14 +48,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <head>
-        <meta
-          name="naver-site-verification"
-          content="네이버값"
-        />
-        <meta
-          name="google-site-verification"
-          content="구글값"
-        />
+        <script dangerouslySetInnerHTML={{__html: `
+          function resolveCompanyLink() {
+            if (location.pathname !== '/company' || !location.hash) return;
+            const to = {'#services':'/services','#portfolio':'/portfolio','#contact':'/inquiry','#process':'/services#process','#stats':'/portfolio'}[location.hash];
+            if (to) location.replace(to);
+          }
+          resolveCompanyLink();
+          addEventListener('hashchange', resolveCompanyLink);`}}/>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

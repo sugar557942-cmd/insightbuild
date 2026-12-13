@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { StudioHeader } from '../StudioNav';
+import { studioContent } from '@/lib/studio-content';
 import FitInquiryFrame from './FitInquiryFrame';
 import InquirySheet from './InquirySheet';
 import '../atelier.css';
@@ -13,14 +14,12 @@ export default async function Inquiry({ searchParams }: {
   searchParams: Promise<{ embedded?: string }>;
 }) {
   const embedded = (await searchParams).embedded === '1';
+  const { contact } = await studioContent();
   return (
     <main className="ib-site ib-inquiry" id="inquiry-sheet">
       {embedded ? <FitInquiryFrame/> :
-        <header className="ib-head">
-          <Link className="ib-word" href="/" aria-label="인사이트빌드 홈">INSIGHTBUILD</Link>
-          <Link className="ib-inline" href="/">홈으로</Link>
-        </header>}
-      <InquirySheet standalone/>
+        <StudioHeader page="inquiry" />}
+      <InquirySheet standalone content={contact}/>
     </main>
   );
 }
