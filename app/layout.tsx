@@ -11,10 +11,6 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: '인사이트빌드',
-  verification: {
-    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
-    other: process.env.NAVER_SITE_VERIFICATION ? { 'naver-site-verification': process.env.NAVER_SITE_VERIFICATION } : {},
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
