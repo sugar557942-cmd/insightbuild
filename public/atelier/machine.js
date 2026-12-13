@@ -96,7 +96,8 @@ window.buildMachine = function buildMachine(T, set) {
       for(let side=0;side<2;side++) {
         const sign = side ? 1 : -1;
         const x = sign*(1.85+.65*Math.sin(.65*z));
-        const height = side===0 ? h*1.12 : h*.74;
+        // Keep the sightline to the ball clear as it leaves the curved passage.
+        const height = side===0 ? h*1.12*(1-.82*smooth(z,2.6,4.5)*(1-smooth(d,11.4,13.6))) : h*.74;
         setPiece(keys,i+side*48,[x+sign*.16*height,.26+height*.51,z],
           [1.47,height,.62],[0,.26,-sign*.28]);
       }

@@ -10,11 +10,14 @@ window.insightFilm = function insightFilm(canvas, plate) {
   const mix = T.MathUtils.lerp;
   // time, track distance, lens position, focal point, field, roll
   const keys = [
-    [0,    7.5,5.31,1.66,14,  5.31,1.66,0, 44,0],
-    [.17,  7.6,3.44,1.76,10.12, 2.98,1.81,0, 44,0],
-    [.40,  8.0,.74,2.10,5.2, -.65,2.12,-4, 49,-.028],
-    [.63,  9.3,-.31,2.05,-.68, -.24,1.98,-8, 57,.01],
-    [.79, 11.1,-.33,2.11,-5.10, -.48,1.9,-11.0, 54,0],
+    [0,7.5,...passage.eye.toArray(),5.31,passage.eye.y,0,44,0],
+    [.17,7.6,3.52,2.85,10.5,2.73,2.74,0,44,0],
+    [.32,7.82,1.76,2.65,6.94,-.38,2.41,-3.4,46,0],
+    [.43,8.18,.26,2.31,3.92,-2.52,2.02,-3.77,50,-.014],
+    [.56,8.82,-1.43,1.9,.31,-4.40,1.68,-4.80,55,-.028],
+    [.67,9.61,-2.95,1.76,-2.42,-3.84,1.65,-6.91,58,-.016],
+    [.76,10.5,-3.05,1.96,-4.53,-.73,1.75,-10.28,56,.024],
+    [.87,12.1,-1.28,2.89,-6.52,-.36,1.89,-12.34,51,.03],
     [1,  14, 2.96,4.47,-8.24, -1.95,1.94,-14, 46,0],
     [1.25,16.4,5.67,5.46,-12.57,-1.85,1.87,-16.6,45,.035],
     [1.52,21.6,3.6,3.79,-18.51,0,2.4,-21.7,46,.11],
@@ -71,9 +74,10 @@ window.insightFilm = function insightFilm(canvas, plate) {
     camera.fov = mix(intro, fov+mobile*16-Math.min(wide*6,8), full);
     camera.position.set(x,y,z);
     target.set(tx,ty,tz);
-    target.x = mix(tx,Math.min(.1,point.x),mobile);
-    target.y -= mobile*1.63;
-    target.z = mix(tz,-d,mobile*.55);
+    const framing = mobile*smooth(p,.70,.99);
+    target.x = mix(tx,Math.min(.1,point.x),framing);
+    target.y -= framing*1.63;
+    target.z = mix(tz,-d,framing*.55);
     const extra = smooth(p,.85,1.16) * (1-smooth(p,2.13,2.42)+smooth(p,3.52,3.91));
     if(mobile>0) {
       camera.position.addScaledVector(camera.position.clone().sub(target),mobile*.44*extra);
@@ -87,14 +91,17 @@ window.insightFilm = function insightFilm(canvas, plate) {
     camera.lookAt(target);
     camera.rotateZ(bank);
     camera.updateProjectionMatrix();
-    passage(p);
+    camera.projectionMatrix.elements[9] = (passage.horizon-468)*aspect/832*(1-smooth(p,.09,.55));
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    passage.update(p);
     machine.animate(d);
     renderer.render(scene,camera);
     // Keep the painted lettering attached to the wall during the approach.
     if(lettering && p<.22) {
-      const centre = vec(5.31,1.66,0).project(camera);
-      const horizontal = vec(6.31,1.66,0).project(camera);
-      const vertical = vec(5.31,.66,0).project(camera);
+      const cy = passage.eye.y+(passage.horizon-468)/83.2;
+      const centre = vec(5.31,cy,0).project(camera);
+      const horizontal = vec(6.31,cy,0).project(camera);
+      const vertical = vec(5.31,cy-1,0).project(camera);
       const sx = 10*(horizontal.x-centre.x);
       const sy = -10*(vertical.y-centre.y)/aspect;
       lettering.style.transform = 'translate(-50%,-50%) translate('+centre.x*50+'vw,'+(-centre.y*50)+'svh) scale('+sx+','+sy+')';
