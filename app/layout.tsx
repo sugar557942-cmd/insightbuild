@@ -10,41 +10,14 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "인사이트빌드 | AI·AX, 시장·사업전략, 기술·R&D 컨설팅",
-  description:
-    "인사이트빌드는 비즈니스 모델 설계, 시장 분석, 실행 전략 컨설팅을 제공하는 전문 기업입니다.",
-  icons: "/favicon.ico",
-  openGraph: {
-    title: "인사이트빌드 | AI·AX, 시장·사업전략, 기술·R&D 컨설팅",
-    description:
-      "비즈니스 모델 설계, 시장 조사, 실행 전략 컨설팅 전문 기업.",
-    url: "https://www.insightbuild.kr",
-    siteName: "인사이트빌드 Insightbuild",
-    type: "website",
-    images: [
-      {
-        url: "https://www.insightbuild.kr/blueprint/media/shot-01.webp",
-        width: 1664,
-        height: 936,
-      },
-    ],
+  title: '인사이트빌드',
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NAVER_SITE_VERIFICATION ? { 'naver-site-verification': process.env.NAVER_SITE_VERIFICATION } : {},
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: "인사이트빌드",
-    url: "https://www.insightbuild.kr",
-    description:
-      "비즈니스 모델 설계, 사업계획서 외주, 시장 분석, 실행 전략 컨설팅을 제공하는 전문 기업입니다.",
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "KR",
-    },
-  };
-
   return (
     <html lang="ko">
       <head>
@@ -56,10 +29,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }
           resolveCompanyLink();
           addEventListener('hashchange', resolveCompanyLink);`}}/>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
       </head>
       <body className={`${outfit.variable} antialiased`}>
         <AuthProvider>

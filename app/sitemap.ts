@@ -1,10 +1,6 @@
-// app/sitemap.ts
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from 'next';
+import { site, indexable } from '@/lib/discovery';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ['', '/company', '/services', '/portfolio', '/trends', '/inquiry'].map(path => ({
-    url: 'https://www.insightbuild.kr' + (path || '/'),
-    changeFrequency: 'weekly' as const,
-    priority: path ? 0.8 : 1,
-  }));
+  return indexable.map(({path}) => ({ url:site + path }));
 }

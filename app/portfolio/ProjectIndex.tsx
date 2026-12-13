@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Plus, Search } from 'lucide-react';
 import Image from 'next/image';
 import type { Project } from '@/lib/studio-content';
@@ -13,6 +13,19 @@ function ProjectArt({ project }: { project: Project }) {
 
 export default function ProjectIndex({ projects }: { projects: Project[] }) {
   const [search, setSearch] = useState('');
+  useEffect(() => {
+    function showLinkedCase() {
+      if (!/^#project-\d+$/.test(location.hash)) return;
+      const target = document.getElementById(location.hash.slice(1));
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        target.scrollIntoView({block:'start'});
+      }
+    }
+    showLinkedCase();
+    window.addEventListener('hashchange',showLinkedCase);
+    return () => window.removeEventListener('hashchange',showLinkedCase);
+  }, []);
   const terms = search.trim().toLowerCase().split(/\s+/);
   const visible = projects.filter(p => {
     const text = [p.title, p.desc, p.detail, ...p.tags].join(' ').toLowerCase();
@@ -27,7 +40,7 @@ export default function ProjectIndex({ projects }: { projects: Project[] }) {
           value={search} onChange={e => setSearch(e.target.value)}/>
       </label>
     </div>
-    {visible.map(p => <details className="project" key={p.id}>
+    {visible.map(p => <details className="project" key={p.id} id={'project-' + p.id}>
       <summary>
         <span>{p.tags[0] || '프로젝트'}</span>
         <h3>{p.title}</h3>

@@ -1,11 +1,12 @@
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { studioContent } from '@/lib/studio-content';
 import { createClient } from '@/lib/supabase/server-client';
-import { Folio, pageMetadata } from '../StudioPage';
+import { pages, searchMetadata } from '@/lib/discovery';
+import { Folio } from '../StudioPage';
 import { ArrowUpRight } from 'lucide-react';
 import TrendsClient, { RetryReports, SignOut } from '@/components/trends/TrendsClient';
 
-export const metadata = pageMetadata('trends', '산업 동향 리포트', '산업별 시장 전망과 기술 동향, 주요 정책 변화를 살펴보세요.');
+export const metadata = searchMetadata(pages.trends);
 
 export default async function TrendsPage() {
   const supabase = await createClient();

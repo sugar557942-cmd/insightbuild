@@ -1,9 +1,12 @@
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { studioContent } from '@/lib/studio-content';
-import { Folio, pageMetadata } from '../StudioPage';
+import { pages, searchMetadata } from '@/lib/discovery';
+import { StructuredData } from '../StructuredData';
+import { GuideLinks } from './GuideLinks';
+import { Folio } from '../StudioPage';
 
 export const dynamic = 'force-dynamic';
-export const metadata = pageMetadata('services', '컨설팅 분야', 'AI·AX 도입, 시장·사업전략, 기술·R&D 기획에서 어떤 조사와 결과물이 필요한지 확인하세요.');
+export const metadata = searchMetadata(pages.services);
 
 const fields = [
   {
@@ -29,8 +32,9 @@ const fields = [
 export default async function Services() {
   const { hero, process, services } = await studioContent();
   return <Folio page="services" cover={hero}>
+    <StructuredData entry={pages.services} services={fields.map(f=>({ name:f.title+' 컨설팅', description:f.approach }))}/>
     <section className="spread fields" aria-label="분야별 질문과 결과물">
-      {fields.map(({ title, question, approach, output }, i) => <article key={title}>
+      {fields.map(({ title, question, approach, output }, i) => <article key={title} id={["ai-ax","market","rd"][i]}>
         <h2><span aria-hidden="true" className={'gateway gate-' + i}/>{title}</h2>
         <div>
           <h3>{question}</h3>
@@ -51,10 +55,11 @@ export default async function Services() {
       <h2>진행 방식</h2>
       <div className="prose">
         <h3>과제에 맞는 팀을 꾸립니다.</h3>
-        <p>프로젝트 전체를 맡기거나 필요한 분야에 참여연구원으로 합류할 수 있습니다. 공동 연구라면 외부 전문가와 컨소시엄을 구성해 기관별 역할과 일정을 정합니다.</p>
+        <p>인사이트빌드는 프로젝트 전체를 맡거나 필요한 분야에 참여연구원으로 합류합니다. 공동 연구라면 외부 전문가와 컨소시엄을 구성해 기관별 역할과 일정을 정합니다.</p>
         <ol className="process">{process.steps.map(step => <li key={step}>{step}</li>)}</ol>
         <a className="ib-inline" href="/portfolio">프로젝트 사례 보기 <ArrowUpRight aria-hidden="true"/></a>
       </div>
     </section>
+    <GuideLinks/>
   </Folio>;
 }

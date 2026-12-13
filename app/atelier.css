@@ -27,6 +27,8 @@ html:has(.ib-site),body:has(.ib-site) {
   justify-content:space-between; isolation:isolate;
 }
 .ib-head:before { content:''; position:absolute; inset:0 0 -52%; background:linear-gradient(to bottom,rgba(250,248,242,.9),rgba(250,248,242,.56) 47%,transparent); z-index:-1; pointer-events:none; }
+.ib-site:is([data-contact=true],.ib-inquiry) .ib-head { background:var(--paper); }
+.ib-site:is([data-contact=true],.ib-inquiry) .ib-head:before { display:none; }
 .ib-word { font-family:var(--font-outfit),sans-serif; font-size:clamp(22px,1.92vw,36px); line-height:1; font-weight:900; letter-spacing:-.04em; }
 .ib-head nav { position:absolute; left:50%; transform:translateX(-50%); gap:clamp(20px,2.55vw,56px); }
 .ib-head nav a, .ib-footer a:not(.ib-word) { position:relative; padding:12px 0; font-size:clamp(15px,1.03vw,18px); letter-spacing:-.035em; font-weight:680; }

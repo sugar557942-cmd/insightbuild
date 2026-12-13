@@ -13,7 +13,7 @@ const MAX_SIZE = 1024 ** 3;
 const fields = ['AI·AX 업무 전환', '시장조사 및 분석', 'BM 수립', 'R&D기획', '기타 외주용역', '참여연구원·컨소시엄', '상담 후 결정'];
 const inputs = [
   ['name','이름','name','성함'],
-  ['company','기업·기관명','organization','소속'],
+  ['company','기업·기관명','organization','소속 또는 예비창업자'],
   ['phone','연락처','tel','010-0000-0000'],
 ];
 type Attachment = { name: string; url: string; objectName: string };

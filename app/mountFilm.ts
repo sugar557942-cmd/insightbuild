@@ -202,8 +202,9 @@ export function mountFilm(root: HTMLElement, onPlay: (active: boolean) => void) 
     if (!target) return;
     e.preventDefault();
     if (location.hash!==link.hash) history.pushState(null,'',link.hash);
-    go(target.getBoundingClientRect().top + scrollY);
-    if (target===contact || target===root) target.focus({preventScroll:true});
+    const offset = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    go(target.getBoundingClientRect().top + scrollY - offset);
+    if (target===contact || target===root || target.id==='guides') target.focus({preventScroll:true});
   },{signal:listen.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden) stop();},options);
   motion.addEventListener('change',reset,options);

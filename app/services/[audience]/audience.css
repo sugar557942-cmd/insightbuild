@@ -1,0 +1,26 @@
+.scope-table { width:100%; text-align:left; border-collapse:collapse; line-height:1.6; }
+.scope-table tr { border-bottom:1px solid var(--rule); }
+.scope-table th,.scope-table td { padding:1.15em 1.5em 1.15em 0; vertical-align:top; }
+.scope-table thead th { padding-top:0; }
+.scope-table th:first-child { width:23%; }
+.scope-table td:last-child { width:34%; padding-right:0; }
+.scope-table thead tr { border-color:var(--ink); }
+.scope-note { margin-top:1em; color:var(--muted); font-size:.92em; }
+.brief-example { font-size:clamp(21px,1.7vw,30px); font-weight:620; line-height:1.55; max-width:46ch; }
+.case-jump svg,.other-guides svg { width:1em; height:1em; display:inline; vertical-align:middle; }
+.case-jump:hover,.other-guides a:hover { text-decoration:underline var(--sun) .17em; text-underline-offset:.19em; }
+.other-guides { display:flex; flex-wrap:wrap; column-gap:1.6em; align-items:center; border-top:1px solid var(--rule); padding:1.8em 0; font-weight:640; }
+.other-guides a { padding:.55em 0; }
+.other-guides a:first-child { margin-right:auto; }
+@media(max-width:760px) {
+  .scope-table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .scope-table tbody tr { display:block; padding:1.25em 0; }
+  .scope-table tbody tr:first-child { padding-top:0; }
+  .scope-table tbody :is(th:first-child,td,td:last-child) { display:block; width:100%; padding:0 0 .5em; }
+  .scope-table tbody th { font-size:1.18em; }
+  .scope-table td:last-child { color:var(--muted); }
+  .scope-table td:last-child:before { content:'결과물 예시'; display:block; font-size:.9em; font-weight:700; }
+  .other-guides { display:grid; grid-template-columns:1fr 1fr; column-gap:1em; }
+  .folio .cover .ib-label { max-width:100%; line-height:1.48; }
+  .folio .cover .ib-label i { flex-shrink:0; }
+}

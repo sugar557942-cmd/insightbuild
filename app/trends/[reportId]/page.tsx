@@ -8,7 +8,7 @@ import IndustryCharts from '@/components/trends/IndustryCharts';
 import { MemberAccess, RetryReports, SignOut } from '@/components/trends/TrendsClient';
 import { Folio } from '../../StudioPage';
 
-export const metadata = { title: '산업 리포트 | 인사이트빌드' };
+export const metadata = { title: '산업 리포트 | 인사이트빌드', robots: {index:false,follow:false} };
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ reportId: string }> }) {
   const { reportId } = await params;

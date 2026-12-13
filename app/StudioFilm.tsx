@@ -47,7 +47,7 @@ const scenes = [
 
 const first = '/blueprint/media/shot-01.webp';
 
-export default function StudioFilm({ children }: { children: ReactNode }) {
+export default function StudioFilm({ children, guides }: { children: ReactNode; guides: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const controls = useRef<ReturnType<typeof mountFilm> | null>(null);
   const [running, setRunning] = useState(false);
@@ -111,6 +111,7 @@ export default function StudioFilm({ children }: { children: ReactNode }) {
       </div>
       {children}
     </div>
+    {guides}
     <StudioFooter home/>
     <noscript><style>{'.ib-screen{position:relative!important;height:auto!important}.ib-signs{display:none}.ib-shot{position:relative!important;display:block!important;opacity:1!important;height:100svh}.ib-still{display:block!important}.ib-image{height:100svh!important}.ib-track,.ib-deck,.ib-menu{display:none!important}'}</style></noscript>
   </main>;

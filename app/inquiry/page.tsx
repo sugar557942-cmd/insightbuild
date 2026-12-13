@@ -1,22 +1,24 @@
-import type { Metadata } from 'next';
+import { pages, searchMetadata } from '@/lib/discovery';
+import { StructuredData } from '../StructuredData';
 import { StudioHeader } from '../StudioNav';
 import { studioContent } from '@/lib/studio-content';
 import FitInquiryFrame from './FitInquiryFrame';
 import InquirySheet from './InquirySheet';
 import '../atelier.css';
 
-export const metadata: Metadata = {
-  title: '프로젝트 문의 | 인사이트빌드',
-  description: 'AI·AX, 시장·사업전략, 기술·R&D 과제를 인사이트빌드에 문의하세요.',
-};
+type Props = { searchParams: Promise<{ embedded?: string }> };
 
-export default async function Inquiry({ searchParams }: {
-  searchParams: Promise<{ embedded?: string }>;
-}) {
+export async function generateMetadata({ searchParams }: Props) {
+  const metadata = searchMetadata(pages.inquiry);
+  return (await searchParams).embedded === '1' ? { ...metadata, robots: {index:false,follow:false} } : metadata;
+}
+
+export default async function Inquiry({ searchParams }: Props) {
   const embedded = (await searchParams).embedded === '1';
   const { contact } = await studioContent();
   return (
     <main className="ib-site ib-inquiry" id="inquiry-sheet">
+      {!embedded && <StructuredData entry={pages.inquiry}/>}
       {embedded ? <FitInquiryFrame/> :
         <StudioHeader page="inquiry" />}
       <InquirySheet standalone content={contact}/>

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -50,6 +51,8 @@ export function StudioHeader({ page }: { page: StudioPage }) {
     <nav aria-label="주 메뉴" id="ib-navigation">
       {pages.map(([slug, title, scene]) => <a key={slug} href={home ? scene : '/' + slug}
         aria-current={slug === page ? 'page' : undefined} onClick={() => setMenu(false)}>{title}</a>)}
+      {home ? <a href="#guides" onClick={() => setMenu(false)}>의뢰 가이드</a> :
+        <Link href="/services#guides" prefetch={false} onClick={() => setMenu(false)}>의뢰 가이드</Link>}
     </nav>
   </header>;
 }
