@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import VisitCounter from './VisitCounter';
 
 const pages = [
   ['company', '회사소개', '#about'],
@@ -15,11 +16,6 @@ export type StudioPage = typeof pages[number][0] | 'home' | 'inquiry';
 export function StudioHeader({ page }: { page: StudioPage }) {
   const home = page === 'home';
   const [menu, setMenu] = useState(false);
-  useEffect(() => {
-    if (process.env.NODE_ENV === 'production' && ['home', 'company', 'services', 'portfolio'].includes(page)) {
-      fetch('/api/visitors', { cache: 'no-store' }).catch(() => {});
-    }
-  }, [page]);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -40,6 +36,7 @@ export function StudioHeader({ page }: { page: StudioPage }) {
   }, [menu]);
 
   return <header className="ib-head" data-open={menu}>
+    {!home && <VisitCounter/>}
     <a className="ib-word" translate="no" href={home ? '#top' : '/'} aria-label="인사이트빌드 처음으로"
       onClick={() => setMenu(false)}>INSIGHTBUILD</a>
     <a className="ib-action ib-inquire" href={page === 'inquiry' ? '/' : home ? '#contact' : '/inquiry'}
@@ -59,7 +56,10 @@ export function StudioHeader({ page }: { page: StudioPage }) {
 
 export function StudioFooter({ home = false }: { home?: boolean }) {
   return <footer className="ib-footer">
-    <a href={home ? '#top' : '/'} className="ib-word" translate="no">INSIGHTBUILD</a>
+    <div className="ib-brand">
+      <a href={home ? '#top' : '/'} className="ib-word" translate="no">INSIGHTBUILD</a>
+      {home && <VisitCounter display/>}
+    </div>
     <nav aria-label="바로 가기">
       {pages.map(([slug, title]) => <a key={slug} href={'/' + slug}>{title}</a>)}
     </nav>

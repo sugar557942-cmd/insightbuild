@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import type { StudioContent } from '@/lib/studio-content';
-import { Save, X, RefreshCw, Plus, Trash2, Image as ImageIcon, Upload, Loader, BarChart as BarChartIcon } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Save, X, RefreshCw, Plus, Trash2, Image as ImageIcon, Upload, Loader } from 'lucide-react';
+import VisitorStats from './VisitorStats';
 
 interface AdminDashboardProps {
     content: any;
@@ -16,10 +16,6 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
     const [activeTab, setActiveTab] = useState('about');
     const [isSaving, setIsSaving] = useState(false);
     const [uploadingId, setUploadingId] = useState<number | null>(null);
-    const [visitorStats, setVisitorStats] = useState<{ date: string, count: number }[]>([]);
-    const [originalStats, setOriginalStats] = useState<{ date: string, count: number }[]>([]); // Store raw daily data
-    const [totalVisitors, setTotalVisitors] = useState(0);
-    const [timeRange, setTimeRange] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
     const [reports, setReports] = useState<any[]>([]);
     const [isFetchingReports, setIsFetchingReports] = useState(false);
     const [selectedReportIds, setSelectedReportIds] = useState<Set<string>>(new Set());
@@ -69,24 +65,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
     }, []);
 
     useEffect(() => {
-        if (activeTab === 'stats') {
-            fetch('/api/visitors/stats')
-                .then(res => res.json())
-                .then(data => {
-                    setTotalVisitors(data.totalCount);
-                    if (data.history) {
-                        const chartData = Object.entries(data.history).map(([date, count]) => ({
-                            date,
-                            count: count as number
-                        })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-                        setOriginalStats(chartData); // Save raw data
-                        setVisitorStats(chartData); // Initialize with daily data
-                    }
-                })
-                .catch(err => console.error(err));
-        } else if (activeTab === 'trends' || activeTab === 'charts') {
-            if (activeTab === 'trends') fetchReports();
-        }
+        if (activeTab === 'trends') fetchReports();
     }, [activeTab]);
 
     const fetchIndustries = async () => {
@@ -435,42 +414,6 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
         }
     };
 
-    // Data Aggregation Logic
-    useEffect(() => {
-        if (originalStats.length === 0) return;
-
-        let aggregatedData: { date: string, count: number }[] = [];
-
-        if (timeRange === 'daily') {
-            aggregatedData = [...originalStats];
-        } else if (timeRange === 'weekly') {
-            const weeks: Record<string, number> = {};
-            originalStats.forEach(item => {
-                const date = new Date(item.date);
-                const firstDay = new Date(date.setDate(date.getDate() - date.getDay())); // Sunday
-                const weekLabel = `${firstDay.getMonth() + 1}/${firstDay.getDate()} 주`;
-                weeks[weekLabel] = (weeks[weekLabel] || 0) + item.count;
-            });
-            aggregatedData = Object.entries(weeks).map(([date, count]) => ({ date, count }));
-        } else if (timeRange === 'monthly') {
-            const months: Record<string, number> = {};
-            originalStats.forEach(item => {
-                const monthLabel = item.date.substring(0, 7); // YYYY-MM
-                months[monthLabel] = (months[monthLabel] || 0) + item.count;
-            });
-            aggregatedData = Object.entries(months).map(([date, count]) => ({ date, count }));
-        } else if (timeRange === 'yearly') {
-            const years: Record<string, number> = {};
-            originalStats.forEach(item => {
-                const yearLabel = item.date.substring(0, 4); // YYYY
-                years[yearLabel] = (years[yearLabel] || 0) + item.count;
-            });
-            aggregatedData = Object.entries(years).map(([date, count]) => ({ date, count }));
-        }
-
-        setVisitorStats(aggregatedData);
-    }, [timeRange, originalStats]);
-
     const handleSave = async () => {
         setIsSaving(true);
         try {
@@ -600,20 +543,20 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
     return (
         <div className="fixed inset-0 z-[100] bg-black flex flex-col">
             {/* Header */}
-            <div className="h-16 border-b border-gray-800 flex items-center justify-between px-6 bg-[#111]">
-                <div className="font-bold text-[var(--primary-yellow)]">ADMIN DASHBOARD</div>
-                <div className="flex gap-4">
-                    <button
+            <div className="h-16 shrink-0 border-b border-gray-800 flex items-center justify-between px-3 md:px-6 max-md:text-sm bg-[#111]">
+                <div className="font-bold text-[var(--primary-yellow)]">ADMIN<span className="hidden md:inline"> DASHBOARD</span></div>
+                <div className="flex gap-1 md:gap-4">
+                    {activeTab !== 'stats' && <button
                         onClick={handleSave}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-[var(--primary-yellow)] text-black rounded font-bold hover:bg-[#e6c200] disabled:opacity-50"
+                        className="flex items-center gap-2 px-2 md:px-4 py-2 bg-[var(--primary-yellow)] text-black rounded font-bold hover:bg-[#e6c200] disabled:opacity-50"
                     >
                         {isSaving ? <RefreshCw className="animate-spin" size={16} /> : <Save size={16} />}
                         저장 및 반영
-                    </button>
+                    </button>}
                     <button
                         onClick={onClose}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-700 text-gray-300 rounded hover:bg-gray-800"
+                        className="flex items-center gap-2 px-2 md:px-4 py-2 border border-gray-700 text-gray-300 rounded hover:bg-gray-800"
                     >
                         <X size={16} />
                         로그아웃
@@ -622,9 +565,13 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
             </div>
 
             {/* Body */}
-            <div className="flex-1 flex overflow-hidden">
+            <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
                 {/* Sidebar */}
-                <div className="w-64 border-r border-gray-800 bg-[#0a0a0a] p-4 space-y-2">
+                <select aria-label="관리 메뉴" value={activeTab} onChange={event => setActiveTab(event.target.value)}
+                    className="md:hidden mx-4 mt-4 px-3 py-3 shrink-0 rounded border border-gray-700 bg-[#111] text-white">
+                    {tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+                </select>
+                <div className="hidden md:block md:w-56 shrink-0 overflow-y-auto border-r border-gray-800 bg-[#0a0a0a] p-4 space-y-2">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
@@ -637,13 +584,13 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                             {tab.label}
                         </button>
                     ))}
-                    <div className="mt-8 p-4 bg-gray-900 rounded text-xs text-gray-500">
-                        저장 후 해당 페이지를 새로고침하면 수정한 내용을 볼 수 있습니다.
+                    <div className="mt-8 p-4 bg-gray-900 rounded text-xs leading-relaxed text-gray-400">
+                        {activeTab === 'stats' ? '통계 화면을 보는 동안 1분마다 방문자 수를 갱신합니다.' : '저장 후 해당 페이지를 새로고침하면 수정한 내용을 볼 수 있습니다.'}
                     </div>
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-8 bg-black">
+                <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-8 bg-black">
                     <div className="max-w-3xl mx-auto space-y-8">
                         <h2 className="text-2xl font-bold text-white capitalize mb-6">{tabs.find(tab => tab.id === activeTab)?.label}</h2>
 
@@ -968,64 +915,7 @@ export default function AdminDashboard({ content, onSave, onClose }: AdminDashbo
                             </>
                         )}
 
-                        {activeTab === 'stats' && (
-                            <div className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className="bg-[#111] p-6 rounded-lg border border-[#333]">
-                                        <h3 className="text-gray-400 text-sm mb-2">총 방문자 수</h3>
-                                        <div className="text-3xl font-bold text-white">{totalVisitors.toLocaleString()}명</div>
-                                    </div>
-
-                                    <div className="col-span-2 bg-[#111] p-6 rounded-lg border border-[#333]">
-                                        <div className="flex justify-between items-center mb-4">
-                                            <h3 className="text-gray-400 text-sm">방문자 추이</h3>
-                                            <div className="flex bg-[#222] rounded p-1 gap-1">
-                                                {(['daily', 'weekly', 'monthly', 'yearly'] as const).map((range) => (
-                                                    <button
-                                                        key={range}
-                                                        onClick={() => setTimeRange(range)}
-                                                        className={`px-3 py-1 text-xs rounded transition-colors ${timeRange === range
-                                                            ? 'bg-[var(--primary-yellow)] text-black font-bold'
-                                                            : 'text-gray-400 hover:text-white'
-                                                            }`}
-                                                    >
-                                                        {range === 'daily' && '일별'}
-                                                        {range === 'weekly' && '주별'}
-                                                        {range === 'monthly' && '월별'}
-                                                        {range === 'yearly' && '연별'}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className="h-[300px] w-full">
-                                            <ResponsiveContainer width="100%" height="100%">
-                                                <BarChart data={visitorStats}>
-                                                    <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                                                    <XAxis
-                                                        dataKey="date"
-                                                        stroke="#888"
-                                                        tickFormatter={(value: string) => {
-                                                            if (timeRange === 'daily') return value.slice(5);
-                                                            return value;
-                                                        }}
-                                                        tick={{ fontSize: 12 }}
-                                                    />
-                                                    <YAxis stroke="#888" tick={{ fontSize: 12 }} />
-                                                    <Tooltip
-                                                        contentStyle={{ backgroundColor: '#222', borderColor: '#444', color: '#fff' }}
-                                                        itemStyle={{ color: '#fff' }}
-                                                        formatter={(value: number) => [`${value}명`, '방문자']}
-                                                        labelFormatter={(label) => `${label}`}
-                                                    />
-                                                    <Bar dataKey="count" fill="var(--primary-yellow)" radius={[4, 4, 0, 0]} />
-                                                </BarChart>
-                                            </ResponsiveContainer>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                        {activeTab === 'stats' && <VisitorStats/>}
 
                         {activeTab === 'trends' && (
                             <div className="space-y-6">

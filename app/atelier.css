@@ -103,6 +103,10 @@ html:has(.ib-site),body:has(.ib-site) {
   background:linear-gradient(90deg,transparent 30%,var(--paper) 49%),url('/atelier/stills/contact.webp') left center / auto 100% no-repeat,var(--paper);
 }
 .ib-footer { justify-content:space-between; gap:18px; padding:32px var(--edge); border-top:1px solid #d3d1ca; }
+.ib-brand { display:grid; justify-items:start; gap:10px; }
+.ib-visitors { display:flex; align-items:center; gap:6px; font-size:14px; line-height:1.4; font-weight:540; color:#565650; letter-spacing:-.025em; }
+.ib-visitors::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--ice); box-shadow:inset 0 0 0 1px #00757e55; margin-right:2px; }
+.ib-visitors strong { color:var(--ink); font-weight:760; font-variant-numeric:tabular-nums; }
 .ib-footer nav { gap:clamp(19px,2.2vw,42px); }
 .ib-footer a { gap:6px; }
 .ib-footer svg { width:17px; }
