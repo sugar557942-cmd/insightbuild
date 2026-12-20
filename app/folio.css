@@ -79,10 +79,15 @@
 .project[open] summary h3,.service-item[open] summary { text-decoration:underline var(--sun) .17em; text-underline-offset:.16em; }
 .project-details { margin-left:24%; display:flex; gap:5%; align-items:flex-start; padding:0 0 3em; }
 .project-details img { width:36%; height:auto; object-fit:contain; max-height:360px; order:1; }
-.project-details>div { flex:1; }
+.project-details>div { flex:1; min-width:0; }
 .project-details h4 { font-weight:730; }
 .project-details p { white-space:pre-line; margin:.24em 0 1.25em; }
 .project-details .keywords { font-size:.9em; margin:0; font-weight:600; }
+.case-guides { margin-top:1.6em; padding-top:1.1em; border-top:1px solid var(--rule); }
+.case-guides a { display:flex; justify-content:space-between; align-items:center; gap:1em; min-height:44px; padding:.55em 0; font-weight:575; }
+.case-guides a+a { border-top:1px solid var(--rule); }
+.case-guides svg { flex:none; }
+.case-guides a:hover { text-decoration:underline var(--sun) .17em; text-underline-offset:.18em; }
 .empty { text-align:center; padding:4em 0; }
 .empty button { text-decoration:underline; font-weight:650; }
 .invitation {

@@ -1,4 +1,5 @@
 import { studioContent } from '@/lib/studio-content';
+import { guidePath, guides } from '@/lib/guides';
 import { pages, site, searchMetadata } from '@/lib/discovery';
 import { StructuredData } from '../StructuredData';
 import { Folio } from '../StudioPage';
@@ -17,6 +18,8 @@ export default async function PortfolioPage() {
     <StructuredData entry={pages.portfolio} projects={portfolio.items.map(p=>({
       name:p.title,description:p.desc,url:site+'/portfolio#project-'+p.id,
     }))}/>
-    <ProjectIndex projects={portfolio.items}/>
+    <ProjectIndex projects={portfolio.items} relatedGuides={guides.map(guide => ({
+      ids: guide.related, title: guide.title, url: guidePath(guide.slug),
+    }))}/>
   </Folio>;
 }

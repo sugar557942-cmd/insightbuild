@@ -5,6 +5,7 @@ import { StudioHeader, StudioFooter } from './StudioNav';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { mountFilm } from './mountFilm';
+import { sceneAlt } from '@/lib/scene-alt';
 import './atelier.css';
 
 const scenes = [
@@ -64,7 +65,7 @@ export default function StudioFilm({ children, guides }: { children: ReactNode; 
     <div className="ib-reel" id="story">
       <div className="ib-screen">
         <div className="ib-image">
-          <Image className="ib-plate" src={first} alt="" width={1664} height={936} priority unoptimized />
+          <Image className="ib-plate" src={first} alt={sceneAlt['01']} width={1664} height={936} priority unoptimized />
           <canvas aria-hidden="true" />
         </div>
         <div className="ib-wash" />
@@ -73,7 +74,7 @@ export default function StudioFilm({ children, guides }: { children: ReactNode; 
         </div>
         {scenes.map(({id,name,title,copy,link},index) =>
           <section className="ib-shot" data-shot={index} key={id} aria-label={name}>
-            {index > 0 && <Image alt="" unoptimized aria-hidden="true" width={1800} height={1012} loading="lazy"
+            {index > 0 && <Image alt={sceneAlt['0'+(index+1)]} unoptimized width={1800} height={1012} loading="lazy"
               className="ib-still" src={'/atelier/stills/0'+(index+1)+'.webp'} />}
             <div className="ib-type">
               {index===0 ? <>

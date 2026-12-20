@@ -6,6 +6,7 @@ import { guideEntry, searchMetadata } from '@/lib/discovery';
 import { studioContent } from '@/lib/studio-content';
 import { Folio } from '../../StudioPage';
 import { StructuredData } from '../../StructuredData';
+import GuideCalculator from './GuideCalculator';
 import './audience.css';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,16 @@ export default async function Guide({params}: Props) {
         <p>{guide.example}</p>
       </div>
     </section>
+    {guide.exercise && <section className="spread chapter" id="example">
+      <h2>{guide.exercise.title}</h2>
+      <div className="prose">
+        <h3>{guide.exercise.question}</h3>
+        <p>{guide.exercise.intro}</p>
+        <p className="guide-formula">{guide.exercise.formula}</p>
+        <GuideCalculator key={guide.slug} kind={guide.exercise.kind}/>
+        <p>{guide.exercise.interpretation}</p>
+      </div>
+    </section>}
     <section className="spread chapter">
       <h2>과업과 결과물</h2>
       <div>
@@ -52,9 +63,10 @@ export default async function Guide({params}: Props) {
         <p className="scope-note">실제 조사 범위와 결과물은 상담에서 정합니다.</p>
       </div>
     </section>
-    {related.length>0 && <section className="spread chapter">
+    {related.length>0 && <section className="spread chapter" id="cases">
       <h2>관련 프로젝트</h2>
-      <div>{related.map(project => <article className="research-example prose" key={project.id}>
+      <div>{guide.caseNote && related.length === guide.related.length && <p className="case-note">{guide.caseNote}</p>}
+      {related.map(project => <article className="research-example prose" key={project.id}>
         <h3><a className="case-jump" href={'/portfolio#project-'+project.id}>{project.title} <ArrowUpRight aria-hidden="true"/></a></h3>
         <p>{project.desc}</p>
       </article>)}</div>

@@ -11,7 +11,11 @@ function ProjectArt({ project }: { project: Project }) {
   return <Image src={project.image} width={640} height={420} alt="" unoptimized onError={() => setFailed(true)}/>;
 }
 
-export default function ProjectIndex({ projects }: { projects: Project[] }) {
+type RelatedGuide = { ids: number[]; title: string; url: string };
+
+export default function ProjectIndex({ projects, relatedGuides }: {
+  projects: Project[]; relatedGuides: RelatedGuide[];
+}) {
   const [search, setSearch] = useState('');
   useEffect(() => {
     function showLinkedCase() {
@@ -40,7 +44,9 @@ export default function ProjectIndex({ projects }: { projects: Project[] }) {
           value={search} onChange={e => setSearch(e.target.value)}/>
       </label>
     </div>
-    {visible.map(p => <details className="project" key={p.id} id={'project-' + p.id}>
+    {visible.map(p => {
+      const links = relatedGuides.filter(g => g.ids.includes(p.id));
+      return <details className="project" key={p.id} id={'project-' + p.id}>
       <summary>
         <span>{p.tags[0] || '프로젝트'}</span>
         <h3>{p.title}</h3>
@@ -52,10 +58,16 @@ export default function ProjectIndex({ projects }: { projects: Project[] }) {
           <h4>과제</h4><p>{p.desc}</p>
           {p.detail && <><h4>수행 내용</h4><p>{p.detail}</p></>}
           <p className="keywords">{p.tags.join(' · ')}</p>
+          {links.length > 0 && <div className="case-guides">
+            <h4>관련 의뢰 가이드</h4>
+            {links.map(link => <a key={link.url} href={link.url}>
+              {link.title} <ArrowUpRight size={18} aria-hidden="true"/>
+            </a>)}
+          </div>}
           <a href="/inquiry" className="ib-inline">비슷한 과제 문의하기 <ArrowUpRight aria-hidden="true"/></a>
         </div>
       </div>
-    </details>)}
+    </details>})}
     {!visible.length && <div className="empty" role="status">{search ?
       <>일치하는 사례가 없습니다. <button type="button" onClick={() => setSearch('')}>전체 사례 보기</button></>
       : '공개된 사례가 없습니다.'}</div>}

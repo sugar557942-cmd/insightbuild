@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { sceneAlt } from './scene-alt';
 import { guides, guidePath } from './guides';
 
 export const site = 'https://www.insightbuild.kr';
@@ -31,7 +32,7 @@ export function searchMetadata({ path, title, description, image }: Entry): Meta
     robots: { index:true, follow:true, 'max-image-preview':'large' },
     openGraph: {
       type: 'website', siteName: name, locale: 'ko_KR', title, description, url,
-      images: [{ url:banner, alt:title, ...(image === '01' ? { width:1664,height:936 } : {}) }],
+      images: [{ url:banner, alt:sceneAlt[image] ?? title, ...(image === '01' ? { width:1664,height:936 } : {}) }],
     },
     twitter: { card:'summary_large_image', title, description, images:[banner] },
   };

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { coverImage, pages } from '@/lib/discovery';
+import { sceneAlt } from '@/lib/scene-alt';
 import { StructuredData } from './StructuredData';
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
@@ -10,6 +11,7 @@ import './folio.css';
 type Page = Exclude<StudioPage, 'home' | 'inquiry'>;
 type Cover = { title: string; subtitle: string; description: string; image?: string };
 export function Folio({ page, cover, children }: { page: Page; cover?: Cover; children: ReactNode }) {
+  const image = cover?.image || pages[page].image;
   return <div className="ib-site folio" id="top" data-page={page}>
     {page === 'trends' && cover && <StructuredData entry={pages.trends}/>}
     <a className="ib-skip" href="#read">본문으로 바로 가기</a>
@@ -17,7 +19,7 @@ export function Folio({ page, cover, children }: { page: Page; cover?: Cover; ch
     <main id="read" tabIndex={-1}>
       {cover && <div className="cover">
         <div className="cover-art">
-          <Image src={coverImage(cover.image || pages[page].image)} fill priority unoptimized alt="" />
+          <Image src={coverImage(image)} fill priority unoptimized alt={sceneAlt[image] ?? ''}/>
         </div>
         <div className="spread">
           <h1 className="ib-label"><i aria-hidden="true"/>{cover.title}</h1>
