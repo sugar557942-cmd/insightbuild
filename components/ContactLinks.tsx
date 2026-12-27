@@ -1,8 +1,8 @@
 import { ArrowUpRight, Phone } from 'lucide-react';
-import { email, phone, telephone } from '@/lib/contact';
+import { dialNumber, email, phone } from '@/lib/contact';
 
 export function BusinessPhone() {
-  return <a className="ib-phone" href={`tel:${telephone}`}>
+  return <a className="ib-phone" href={`tel:${dialNumber}`}>
     <Phone size={16} aria-hidden="true"/>
     <span className="sr-only">인사이트빌드 전화 문의 </span>{phone}
   </a>;

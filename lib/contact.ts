@@ -1,3 +1,4 @@
 export const email = 'insightbuild@daum.net';
-export const phone = '010-5931-2048';
-export const telephone = phone.replace(/^0/, '+82').replaceAll('-', '');
+export const phone = '0507-1327-2283';
+export const dialNumber = phone.replaceAll('-', '');
+export const telephone = dialNumber.replace(/^0/, '+82');
