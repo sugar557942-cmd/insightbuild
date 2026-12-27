@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { BusinessPhone } from '@/components/ContactLinks';
 import VisitCounter from './VisitCounter';
 
 const pages = [
@@ -58,6 +59,7 @@ export function StudioFooter({ home = false }: { home?: boolean }) {
   return <footer className="ib-footer">
     <div className="ib-brand">
       <a href={home ? '#top' : '/'} className="ib-word" translate="no">INSIGHTBUILD</a>
+      <BusinessPhone/>
       {home && <VisitCounter display/>}
     </div>
     <nav aria-label="바로 가기">

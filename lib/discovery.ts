@@ -4,7 +4,6 @@ import { guides, guidePath } from './guides';
 
 export const site = 'https://www.insightbuild.kr';
 export const name = '인사이트빌드';
-export const email = 'insightbuild@daum.net';
 export const overview = '인사이트빌드는 예비창업가·스타트업·중소기업·공공기관의 시장조사, 비즈니스모델 설계, AI·AX 도입, R&D 기획과 정책연구를 돕습니다.';
 
 export type Entry = { path: string; title: string; description: string; image: string };

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, ChevronDown, LoaderCircle, Paperclip, X } from 'lucide-react';
+import { ContactLinks } from './ContactLinks';
 import './contact.css';
 
 interface ContactProps {
@@ -14,7 +15,7 @@ const fields = ['AI·AX 업무 전환', '시장조사 및 분석', 'BM 수립', 
 const inputs = [
   ['name','이름','name','성함'],
   ['company','기업·기관명','organization','소속 또는 예비창업자'],
-  ['phone','연락처','tel','010-0000-0000'],
+  ['phone','연락처','tel','답변받을 전화번호'],
 ];
 type Attachment = { name: string; url: string; objectName: string };
 
@@ -144,7 +145,7 @@ export default function Contact({ content, showHeading = true }: ContactProps) {
         <div className="ib-status" role="status">{success?'남겨주신 연락처로 답변드리겠습니다.':busy}</div>
       </fieldset>
     </form>
-    {showHeading && <a href="mailto:insightbuild@daum.net">insightbuild@daum.net</a>}
+    {showHeading && <ContactLinks/>}
     <noscript><style>{'.ib-fields form{display:none}'}</style></noscript>
   </section>;
 }

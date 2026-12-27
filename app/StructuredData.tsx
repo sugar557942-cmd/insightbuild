@@ -1,4 +1,5 @@
-import { name, email, site, overview, coverImage, pages, type Entry } from '@/lib/discovery';
+import { name, site, overview, coverImage, pages, type Entry } from '@/lib/discovery';
+import { email, telephone } from '@/lib/contact';
 
 const company = { '@id':site + '/#organization' };
 const website = { '@id':site + '/#website' };
@@ -17,8 +18,8 @@ export function StructuredData({ entry, services, projects }: {
   ];
   const graph: object[] = [
     { '@type':'Organization', ...company, name, alternateName:'INSIGHTBUILD', url:site + '/',
-      email, description:overview, contactPoint:{ '@type':'ContactPoint', contactType:'프로젝트 문의',
-        email, url:site + pages.inquiry.path, availableLanguage:'ko' } },
+      email, telephone, description:overview, contactPoint:{ '@type':'ContactPoint', contactType:'프로젝트 문의',
+        email, telephone, url:site + pages.inquiry.path, availableLanguage:'ko' } },
     { '@type':'WebSite', ...website, url:site + '/', name, alternateName:'INSIGHTBUILD', publisher:company, inLanguage:'ko-KR' },
     { '@type':pageType, '@id':url + '#page', url, name:entry.title, description:entry.description,
       image:site + coverImage(entry.image), inLanguage:'ko-KR', isPartOf:website, publisher:company,
